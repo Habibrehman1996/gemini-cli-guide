@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini CLI - Quantum Console Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            color: #00e5ff; /* Brighter cyan for text */
+            overflow: hidden;
+        }
+
+        .quantum-bg {
+            background: linear-gradient(-45deg, #050a10, #001f3f, #050a10, #001f3f);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+        }
+
+        .embossed-look {
+            background: linear-gradient(145deg, rgba(0, 60, 90, 0.4), rgba(0, 20, 30, 0.4));
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            box-shadow: inset 2px 2px 5px rgba(0, 15, 25, 0.5), 
+                        inset -2px -2px 5px rgba(0, 191, 255, 0.2),
+                        0 0 10px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .embossed-look:hover {
+            background: linear-gradient(145deg, rgba(0, 191, 255, 0.3), rgba(0, 120, 180, 0.3));
+            border-color: rgba(0, 229, 255, 0.7);
+            box-shadow: inset 1px 1px 3px rgba(0, 229, 255, 0.3), 
+                        inset -1px -1px 3px rgba(0, 15, 25, 0.6),
+                        0 0 25px rgba(0, 229, 255, 0.5);
+        }
+
+        .glowing-text {
+            text-shadow: 0 0 4px #00e5ff, 0 0 8px #00e5ff, 0 0 12px #0077ff;
+        }
+
+        .hexagon-btn {
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+            transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hexagon-btn:hover {
+            transform: scale(1.05); /* Slightly less aggressive scaling */
+        }
+
+        .page-slider {
+            transition: transform 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        
+        #answer-box .loader {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #00e5ff;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+            box-shadow: 0 0 10px #00e5ff;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal Styles */
+        #detail-modal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        #detail-modal.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        .code-block {
+            background-color: rgba(0, 0, 0, 0.4);
+            border-left: 3px solid #00e5ff;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            border-radius: 0 5px 5px 0;
+        }
+    </style>
+</head>
+<body class="quantum-bg w-screen h-screen overflow-hidden">
+
+    <!-- MAIN CONTAINER -->
+    <div id="main-container" class="relative w-full h-full">
+        
+        <!-- PAGE SLIDER -->
+        <div id="page-slider" class="page-slider absolute top-0 left-0 w-full h-full flex">
+
+            <!-- PAGE 1: First Steps -->
+            <section class="w-full h-full flex-shrink-0 p-8 flex flex-col items-center justify-center">
+                <h1 class="text-4xl glowing-text mb-12 text-center">Gemini CLI Guide<br>Level 1: The First Steps</h1>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="install-node">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1h16v-1M4 12h16M4 8h16M4 4h16"></path></svg>
+                        <h3 class="text-center">Install Node.js</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="install-cli">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <h3 class="text-center">Install CLI</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="authenticate">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H5v-2H3v-2H1v-4a6 6 0 016-6h4a6 6 0 016 6z"></path></svg>
+                        <h3 class="text-center">Authenticate</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="basic-chat">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                        <h3 class="text-center">Basic Chat</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 2: Core Tools -->
+            <section class="w-full h-full flex-shrink-0 p-8 flex flex-col items-center justify-center">
+                <h1 class="text-4xl glowing-text mb-12">Level 2: Core Tools</h1>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="shell-tool">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        <h3 class="text-center">Shell Tool</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="web-search">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 10l-2.5 2.5M10 10l2.5 2.5"></path></svg>
+                        <h3 class="text-center">WebSearch</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="file-tool">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <h3 class="text-center">File Tool</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: Project Expert -->
+            <section class="w-full h-full flex-shrink-0 p-8 flex flex-col items-center justify-center">
+                <h1 class="text-4xl glowing-text mb-12">Level 3: Project Expert</h1>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="context">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path></svg>
+                        <h3 class="text-center">@ Context</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="gemini-md">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v11.494m-9-5.747h18"></path></svg>
+                        <h3 class="text-center">GEMINI.md File</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="code-writing">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                        <h3 class="text-center">Code Writing</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: Power User -->
+            <section class="w-full h-full flex-shrink-0 p-8 flex flex-col items-center justify-center">
+                <h1 class="text-4xl glowing-text mb-12">Level 4: Power User</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="slash-commands">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        <h3 class="text-center">Slash Commands</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="pty-shell">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <h3 class="text-center">PTY Interactive Shell</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 5: The Master -->
+            <section class="w-full h-full flex-shrink-0 p-8 flex flex-col items-center justify-center">
+                <h1 class="text-4xl glowing-text mb-12">Level 5: The Master</h1>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="mcp">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10h6c2 0 2.343 2.343 2.343 2.343m0 0a3.012 3.012 0 01-2.829 2.829"></path></svg>
+                        <h3 class="text-center">What is MCP?</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="extensions">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <h3 class="text-center">Use Extensions</h3>
+                    </div>
+                    <div class="hexagon-btn embossed-look p-6 w-48 h-52 flex flex-col items-center justify-center cursor-pointer" data-id="build-your-own">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <h3 class="text-center">Build Your Own</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 6: AI Sandbox -->
+            <section class="w-full h-full flex-shrink-0 p-8 flex flex-col items-center justify-center">
+                <h1 class="text-4xl glowing-text mb-8">Level 6: AI Sandbox</h1>
+                <div class="w-full max-w-2xl embossed-look rounded-lg p-6">
+                    <p class="mb-4 text-center">Ask the Quantum Oracle a question about the Gemini CLI.</p>
+                    <textarea id="prompt-input" class="w-full h-24 bg-black/30 border border-cyan-500/50 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="e.g., How do I add a file to my prompt?"></textarea>
+                    <button id="generate-btn" class="w-full mt-4 p-3 embossed-look rounded-md transition-all">
+                        Generate
+                    </button>
+                    <div id="answer-box" class="mt-4 p-4 border border-cyan-500/50 rounded-md min-h-[100px] text-sm flex items-center justify-center embossed-look">
+                        Awaiting query...
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- GLOBAL NAVIGATION -->
+        <button id="prev-btn" class="absolute top-1/2 left-4 -translate-y-1/2 w-12 h-12 embossed-look rounded-full flex items-center justify-center text-2xl">&lt;</button>
+        <button id="next-btn" class="absolute top-1/2 right-4 -translate-y-1/2 w-12 h-12 embossed-look rounded-full flex items-center justify-center text-2xl">&gt;</button>
+
+        <!-- FUNCTION DISPLAY BOX -->
+        <div id="function-display" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-11/12 md:w-2/3 h-24 embossed-look rounded-lg p-4 flex items-center justify-center">
+            <p id="function-display-text" class="text-center text-sm">Welcome to the Gemini CLI Quantum Console. Click a hexagon to learn more.</p>
+        </div>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-gray-900/80" id="modal-bg"></div>
+        <div class="embossed-look rounded-lg w-full max-w-4xl max-h-[90vh] flex flex-col">
+            <div class="flex-shrink-0 p-4 border-b border-cyan-500/50 flex items-center justify-between">
+                <h2 id="modal-title" class="text-2xl glowing-text"></h2>
+                <button id="modal-close-btn" class="text-3xl hover:text-white transition-colors">&times;</button>
+            </div>
+            <div id="modal-content" class="flex-grow p-6 overflow-y-auto"></div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const pageSlider = document.getElementById('page-slider');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const hexagonBtns = document.querySelectorAll('.hexagon-btn');
+            const functionDisplayText = document.getElementById('function-display-text');
+            
+            const generateBtn = document.getElementById('generate-btn');
+            const promptInput = document.getElementById('prompt-input');
+            const answerBox = document.getElementById('answer-box');
+
+            const detailModal = document.getElementById('detail-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalBg = document.getElementById('modal-bg');
+
+            // --- Content Store ---
+            const detailedContent = {
+                'install-node': {
+                    title: 'Install Node.js',
+                    content: `
+                        <p>The Gemini CLI is built on Node.js, a JavaScript runtime. You must have Node.js installed on your system to run the CLI.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Step 1: Check for Existing Installation</h4>
+                        <p>Open your terminal and run:</p>
+                        <div class="code-block">node -v</div>
+                        <p>If this returns a version number (e.g., v18.18.0), you have Node.js. Ensure it's a recent LTS version. If not, or if the command fails, proceed to the next step.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Step 2: Download and Install</h4>
+                        <p>Go to the official Node.js website and download the installer for your operating system. It is highly recommended to install the <strong>LTS (Long-Term Support)</strong> version, as it is the most stable.</p>
+                        <p class="mt-2">Run the installer and follow the on-screen instructions.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Step 3: Verify Installation</h4>
+                        <p>After installation, close and reopen your terminal. Run the following commands to verify that Node.js and npm (Node Package Manager) are correctly installed:</p>
+                        <div class="code-block">node -v\nnpm -v</div>
+                    `
+                },
+                'install-cli': {
+                    title: 'Install Gemini CLI',
+                    content: `
+                        <p>With Node.js and npm installed, you can now install the Gemini CLI package from the npm registry.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Installation Command</h4>
+                        <p>Open your terminal and run the following command:</p>
+                        <div class="code-block">npm install -g @google/gemini-cli</div>
+                        <p>The <code>-g</code> flag installs the package globally, making the <code>gemini</code> command accessible from any directory in your terminal.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Verify Installation</h4>
+                        <p>To ensure the CLI was installed correctly, run:</p>
+                        <div class="code-block">gemini --version</div>
+                        <p>This should print the installed version number of the Gemini CLI.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Updating the CLI</h4>
+                        <p>To update the CLI to the latest version in the future, you can run the same installation command again:</p>
+                        <div class="code-block">npm install -g @google/gemini-cli</div>
+                    `
+                },
+                'authenticate': {
+                    title: 'Authenticate',
+                    content: `
+                        <p>To use the Gemini API, the CLI needs to be authenticated with your Google Account.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Step 1: Run the Auth Command</h4>
+                        <p>In your terminal, execute:</p>
+                        <div class="code-block">gemini auth</div>
+                        <p>This command initiates an OAuth 2.0 flow to securely connect your account.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Step 2: Browser Authentication</h4>
+                        <p>The CLI will automatically open a new tab in your web browser, prompting you to log in to your Google Account and grant permission.</p>
+                        <p class="mt-2">If you are in an environment without a GUI, the CLI will provide a URL for you to copy and paste into a browser on another device.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Step 3: Confirmation</h4>
+                        <p>Once you've approved the request, the CLI will receive an authentication token and store it securely for future commands. You should see a success message in your terminal.</p>
+                    `
+                },
+                'basic-chat': {
+                    title: 'Basic Chat',
+                    content: `
+                        <p>The simplest way to interact with Gemini is to start a chat directly from your command line.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Single-Turn Chat</h4>
+                        <p>To ask a single question, simply pass your prompt after the <code>gemini</code> command:</p>
+                        <div class="code-block">gemini "What is the distance between the Earth and the Moon?"</div>
+                        <p>Gemini will process your request and print the answer directly to your terminal.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Multi-Turn Conversation</h4>
+                        <p>To start an interactive, multi-turn conversation, run the command without a prompt:</p>
+                        <div class="code-block">gemini</div>
+                        <p>This will start a chat session where you can ask follow-up questions. Gemini will remember the context of the conversation. To exit the session, type <code>exit</code> or press Ctrl+C.</p>
+                    `
+                },
+                'shell-tool': {
+                    title: 'Shell Tool',
+                    content: `
+                        <p>The Shell Tool allows Gemini to execute commands on your local machine, see the output, and use that information to complete tasks.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">How to Use</h4>
+                        <p>You can explicitly tell Gemini to use the shell tool with <code>gemini sh</code>, but it's often easier to let Gemini decide when to use it based on your prompt.</p>
+                        <p class="mt-2">For example, if you are in a git repository, you can ask:</p>
+                        <div class="code-block">gemini "What is the status of my current git repository?"</div>
+                        <p>Gemini will recognize this requires a shell command, execute <code>git status</code> in the background, and use the output to give you a summary.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Example: Listing Files</h4>
+                        <p>Ask Gemini to list the files in the current directory:</p>
+                        <div class="code-block">gemini "List all the typescript files in the current directory."</div>
+                        <p>Gemini will run a command like <code>ls *.ts</code> or <code>dir *.ts</code> and show you the results.</p>
+                    `
+                },
+                'web-search': {
+                    title: 'Web Search',
+                    content: `
+                        <p>Gemini can access up-to-date information from the internet using its built-in web search tool.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Automatic Activation</h4>
+                        <p>You don't need to explicitly enable web search. The model is trained to automatically use this tool when your prompt requires information that is likely not in its training data, such as:</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Recent news or events</li>
+                            <li>Information about niche topics</li>
+                            <li>Specific, real-time data (e.g., "weather in London")</li>
+                        </ul>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Example Prompt</h4>
+                        <p>Simply ask a question that requires current information:</p>
+                        <div class="code-block">gemini "Who won the latest Formula 1 race and what was the final podium?"</div>
+                        <p>Gemini will perform a web search, parse the results, and provide a concise answer.</p>
+                    `
+                },
+                'file-tool': {
+                    title: 'File Tool',
+                    content: `
+                        <p>The File Tool allows you to include the contents of local files as part of your prompt, enabling Gemini to read, analyze, summarize, or even modify your code.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Explicit Usage</h4>
+                        <p>You can explicitly tell Gemini to use a file with the <code>file</code> command:</p>
+                        <div class="code-block">gemini file my_script.py "Explain what this Python script does."</div>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Implicit Usage with '@'</h4>
+                        <p>A more powerful way is to use the <code>@</code> symbol to reference files directly in your prompt. The CLI will automatically find and read the file.</p>
+                        <div class="code-block">gemini "In @src/app.js, add error handling to the processData function."</div>
+                        <p>You can include multiple files. The CLI will read each one and provide their contents as context to the model.</p>
+                        <div class="code-block">gemini "Compare the two files @api/v1/users.ts and @api/v2/users.ts and tell me the main differences."</div>
+                    `
+                },
+                'context': {
+                    title: '@ Context',
+                    content: `
+                        <p>The <code>@</code> symbol is a powerful feature for providing context to Gemini directly from your workspace.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">How it Works</h4>
+                        <p>When you use <code>@</code> followed by a file path, the CLI's "context fetcher" intercepts it. It reads the content of the specified file and seamlessly injects it into the prompt that is sent to the Gemini model.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Examples</h4>
+                        <p><strong>Single File:</strong></p>
+                        <div class="code-block">gemini "Add a JSDoc comment to the main function in @src/utils.js"</div>
+                        <p><strong>Multiple Files:</strong></p>
+                        <div class="code-block">gemini "Does the component defined in @components/Button.tsx match the styles in @styles/buttons.css?"</div>
+                        <p><strong>Glob Patterns:</strong> You can even use glob patterns to include multiple files at once.</p>
+                        <div class="code-block">gemini "Summarize all the test files in the tests directory using the pattern @tests/**/*.test.js"</div>
+                    `
+                },
+                'gemini-md': {
+                    title: 'GEMINI.md File',
+                    content: `
+                        <p>For project-specific configurations, you can create a <code>GEMINI.md</code> file in the root of your project directory.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Custom Commands / Shortcuts</h4>
+                        <p>You can define shortcuts for frequently used prompts or contexts. The file uses a simple syntax:</p>
+                        <div class="code-block">
+# Gemini Project Configuration
+
+## @all-source
+src/**/*.js
+src/**/*.ts
+
+## test-component (prompt)
+Write a unit test for the component @{1}.
+                        </div>
+                        <p class="mt-2">With the above config, you can now run:</p>
+                        <div class="code-block">
+# This will include all .js and .ts files from the src directory
+gemini "Summarize the project based on @all-source"
+
+# This will execute the "test-component" prompt
+gemini test-component @components/MyComponent.tsx
+                        </div>
+                    `
+                },
+                'code-writing': {
+                    title: 'Code Writing & Modification',
+                    content: `
+                        <p>Gemini can act as an AI pair programmer, helping you write, refactor, and debug code directly in your editor.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Generating New Code</h4>
+                        <p>Ask Gemini to generate a function or class for you. Be specific about the requirements.</p>
+                        <div class="code-block">gemini "Write a TypeScript function that takes a string and returns a slugified version of it."</div>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Refactoring Existing Code</h4>
+                        <p>Provide a file using <code>@</code> context and ask for refactoring.</p>
+                        <div class="code-block">gemini "In @src/legacy-code.js, refactor the processOrder function to use async/await instead of promises."</div>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Applying Changes</h4>
+                        <p>After Gemini suggests a code change, it will ask for your permission to apply it. You can review the diff and approve, and the CLI will automatically update the file on your local disk.</p>
+                    `
+                },
+                'slash-commands': {
+                    title: 'Slash Commands',
+                    content: `
+                        <p>Slash commands provide meta-level control over the CLI and your conversation.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Available Commands</h4>
+                        <ul class="list-disc list-inside ml-4">
+                            <li><strong>/help</strong>: Displays help information and a list of available commands.</li>
+                            <li><strong>/bug</strong>: Initiates a bug report workflow.</li>
+                            <li><strong>/feedback</strong>: Allows you to provide feedback about the tool.</li>
+                            <li><strong>/clear</strong>: Clears the current conversation history, starting a fresh session.</li>
+                            <li><strong>/version</strong>: Shows the current version of the CLI.</li>
+                        </ul>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">How to Use</h4>
+                        <p>Simply type the command during an interactive chat session.</p>
+                        <div class="code-block">
+> /clear
+Conversation cleared.
+> 
+                        </div>
+                    `
+                },
+                'pty-shell': {
+                    title: 'PTY Interactive Shell',
+                    content: `
+                        <p>The PTY (pseudo-terminal) interactive shell is an advanced feature that gives Gemini the ability to run complex, interactive terminal commands.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Why use PTY?</h4>
+                        <p>Some command-line tools require interactive input (e.g., asking for a password, confirming an action) or have complex, full-screen interfaces (like <code>vim</code> or <code>htop</code>). A standard shell tool cannot handle these. The PTY shell simulates a real terminal, allowing Gemini to interact with these programs.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">How to Use</h4>
+                        <p>Start an interactive PTY session with:</p>
+                        <div class="code-block">gemini pty</div>
+                        <p>Then, give Gemini a task that requires an interactive tool.</p>
+                        <div class="code-block">> I need to edit the README.md file. Please open it in vim, find the 'Setup' section, and add a new step: 'Run npm install'.</div>
+                        <p>Gemini will take control of the PTY, launch vim, make the edits, save, and exit, showing you the entire process.</p>
+                    `
+                },
+                'mcp': {
+                    title: 'What is MCP?',
+                    content: `
+                        <p>MCP stands for <strong>Multi-turn Conversation Protocol</strong>. It's the core engine that makes the Gemini CLI a stateful and tool-using agent, rather than just a simple command-line tool.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Key Responsibilities of MCP</h4>
+                        <ul class="list-disc list-inside ml-4">
+                            <li><strong>State Management:</strong> MCP maintains the history of the conversation, so you can ask follow-up questions and Gemini remembers the context.</li>
+                            <li><strong>Tool Dispatching:</strong> When you ask a question, the prompt first goes to a "dispatcher" model. This model decides if the task can be answered directly or if it requires a tool (like the shell tool, file tool, or web search).</li>
+                            <li><strong>Tool Execution:</strong> If a tool is needed, MCP executes it, captures the output, and sends that output back to the model along with the original prompt.</li>
+                            <li><strong>Response Generation:</strong> The model then uses the tool's output to generate the final, informed response that you see.</li>
+                        </ul>
+                        <p class="mt-4">This entire loop happens seamlessly for every prompt, allowing for a dynamic and powerful conversational experience.</p>
+                    `
+                },
+                'extensions': {
+                    title: 'Use Extensions',
+                    content: `
+                        <p>The Gemini CLI can be extended with custom tools and capabilities, allowing developers to integrate it into their unique workflows.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">How it Works</h4>
+                        <p>An extension is essentially a separate program or script that conforms to a specific API contract. The Gemini CLI can be configured to know about these extensions.</p>
+                        <p class="mt-2">When the dispatcher model determines that a task requires a capability provided by an extension, it will format a request and send it to the extension's endpoint.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Example: A Jira Extension</h4>
+                        <p>A team could build a "Jira extension" with tools like <code>create_ticket</code> and <code>get_ticket_status</code>. Once configured, they could write prompts like:</p>
+                        <div class="code-block">gemini "Create a new Jira ticket in the 'PROJ' project with the title 'Fix login button bug'. The description should be 'The login button is not working on the main page.'"</div>
+                        <p>The CLI would call the extension, which would then interact with the Jira API to perform the action.</p>
+                    `
+                },
+                'build-your-own': {
+                    title: 'Build Your Own',
+                    content: `
+                        <p>The Gemini CLI is an open-source project, giving you the ultimate power to customize it to your needs.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Fork the Repository</h4>
+                        <p>Start by forking the official Google Gemini CLI repository on GitHub. This creates your own copy of the codebase that you can modify freely.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Local Development</h4>
+                        <p>Clone your forked repository to your local machine. The project contains instructions on how to set up a development environment, install dependencies, and run the CLI from your local source code.</p>
+                        <h4 class="text-xl glowing-text mt-4 mb-2">Possible Modifications</h4>
+                        <ul class="list-disc list-inside ml-4">
+                            <li><strong>Add New Tools:</strong> Integrate new tools specific to your company or workflow.</li>
+                            <li><strong>Change the Prompts:</strong> Tweak the internal system prompts to change the AI's behavior or personality.</li>
+                            <li><strong>Customize the UI:</strong> Change the colors, layout, and overall look of the CLI output.</li>
+                            <li><strong>Contribute Back:</strong> If you create a useful feature or fix a bug, you can open a pull request to contribute your changes back to the official project.</li>
+                        </ul>
+                    `
+                }
+            };
+
+            // --- State ---
+            const totalPages = 6;
+            let currentPage = 0;
+
+            // --- Functions ---
+            function goToPage(pageIndex) {
+                if (pageIndex < 0 || pageIndex >= totalPages) return;
+                currentPage = pageIndex;
+                pageSlider.style.transform = `translateX(-${currentPage * 100}%)`;
+                updateNavButtons();
+            }
+
+            function updateNavButtons() {
+                prevBtn.style.opacity = currentPage === 0 ? '0.3' : '1';
+                prevBtn.disabled = currentPage === 0;
+                nextBtn.style.opacity = currentPage === totalPages - 1 ? '0.3' : '1';
+                nextBtn.disabled = currentPage === totalPages - 1;
+            }
+
+            function openModal(id) {
+                const content = detailedContent[id];
+                if (!content) return;
+                modalTitle.textContent = content.title;
+                modalContent.innerHTML = content.content;
+                detailModal.classList.remove('hidden');
+            }
+
+            function closeModal() {
+                detailModal.classList.add('hidden');
+            }
+
+            async function callGeminiAPI(prompt, retries = 3, delay = 1000) {
+                generateBtn.disabled = true;
+                generateBtn.textContent = 'Generating...';
+                answerBox.innerHTML = '<div class="loader"></div>';
+
+                const API_KEY = 'YOUR_GEMINI_API_KEY';
+                const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-preview-0514:generateContent?key=${API_KEY}`;
+                const systemPrompt = "You are an expert on the Google Gemini CLI. Answer the user's question concisely for a small display box.";
+
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [
+                                { role: "user", parts: [{ text: systemPrompt + "\n\nUser Question: " + prompt }] }
+                            ]
+                        })
+                    });
+
+                    if (response.status === 429 && retries > 0) {
+                        await new Promise(res => setTimeout(res, delay));
+                        return callGeminiAPI(prompt, retries - 1, delay * 2);
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                    }
+
+                    const data = await response.json();
+                    
+                    if (data.candidates && data.candidates.length > 0) {
+                        const text = data.candidates[0].content.parts[0].text;
+                        answerBox.innerHTML = text.replace(/\\n/g, '<br>');
+                    } else {
+                        throw new Error("No content received from API.");
+                    }
+
+                } catch (error) {
+                    console.error('Gemini API Error:', error);
+                    answerBox.textContent = `Error: ${error.message}. Please check your API key and network connection. Note: This is a demo and the API key is not configured.`;
+                } finally {
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = 'Generate';
+                }
+            }
+
+            // --- Event Listeners ---
+            prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+            nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalBg.addEventListener('click', closeModal);
+
+            hexagonBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    openModal(id);
+                });
+            });
+            
+            generateBtn.addEventListener('click', () => {
+                const prompt = promptInput.value;
+                if (!prompt) {
+                    answerBox.textContent = 'Please enter a question.';
+                    return;
+                }
+                callGeminiAPI(prompt);
+            });
+
+            // --- Initialization ---
+            goToPage(0);
+        });
+    </script>
+</body>
+</html>
